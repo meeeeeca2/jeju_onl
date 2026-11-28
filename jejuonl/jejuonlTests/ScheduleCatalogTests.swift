@@ -5,7 +5,7 @@ final class ScheduleCatalogTests: XCTestCase {
         let catalog = try ScheduleCatalog.load(from: Bundle(for: CatalogBundleToken.self))
         XCTAssertEqual(catalog.schemaVersion, 1)
         XCTAssertEqual(catalog.version, "2025-06-06.1")
-        XCTAssertEqual(catalog.verifiedAt, seoul("2026-07-13T00:00:00+09:00"))
+        XCTAssertEqual(catalog.verifiedAt, seoul("2026-11-28T00:00:00+09:00"))
         XCTAssertEqual(catalog.timezone, "Asia/Seoul")
         XCTAssertTrue(catalog.weekdayRestrictionEnabled(city: .jejuSi))
         XCTAssertTrue(catalog.weekdayRestrictionEnabled(city: .seogwipo))
