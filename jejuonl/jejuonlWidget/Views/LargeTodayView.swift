@@ -22,7 +22,7 @@ struct LargeTodayView: View {
             if let extra {
                 weekRow(extra.days)
                     .padding(.top, 8)
-                Text(extra.tomorrowLine)
+                Text(extra.nextDayLine)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -143,7 +143,7 @@ struct LargeTodayView: View {
     private func largeAccessibility(extra: WeekExtra?) -> String {
         var parts = [WidgetCopy.statusAccessibility(snapshot), snapshot.city.koreanName, heroTime, heroMeta]
         if let extra {
-            parts.append(extra.tomorrowLine)
+            parts.append(extra.nextDayLine)
         }
         return parts.joined(separator: ", ")
     }
@@ -156,12 +156,13 @@ struct LargeTodayView: View {
         let days = engine.week(city: snapshot.city, containing: snapshot.now)
         let next = engine.snapshot(city: snapshot.city, now: snapshot.nextRestrictedChange)
         let names = next.restrictedItems.map(\.koreanName).joined(separator: " · ")
-        let tomorrowLine = names.isEmpty ? "내일" : "내일 \(names)"
-        return WeekExtra(days: days, tomorrowLine: tomorrowLine)
+        let weekday = next.dischargeWeekday.koreanName
+        let nextDayLine = names.isEmpty ? weekday : "\(weekday) \(names)"
+        return WeekExtra(days: days, nextDayLine: nextDayLine)
     }
 
     private struct WeekExtra {
         var days: [DischargeSnapshot]
-        var tomorrowLine: String
+        var nextDayLine: String
     }
 }

@@ -49,7 +49,7 @@ struct MediumTodayView: View {
     private var hint: String {
         switch snapshot.window {
         case .open:
-            return "내일 04:00에 닫혀요"
+            return "새벽 \(WidgetClockText.hm(snapshot.windowClose)) 마감"
         case .beforeOpen:
             return "15:00 시작"
         }
