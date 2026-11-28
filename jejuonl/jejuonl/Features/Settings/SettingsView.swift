@@ -15,6 +15,11 @@ struct SettingsView: View {
         }
     }
 
+    private var notificationSummary: String {
+        guard model.settings.notifications.isEnabled else { return "꺼짐" }
+        return SeoulClockText.clock(model.settings.notifications.preOpenTime)
+    }
+
     private var settingsHome: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -40,16 +45,16 @@ struct SettingsView: View {
                     } label: {
                         settingsRow(
                             title: "알림",
-                            value: SeoulClockText.clock(model.settings.notifications.preOpenTime)
+                            value: notificationSummary
                         )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("알림 \(SeoulClockText.clock(model.settings.notifications.preOpenTime))")
+                    .accessibilityLabel("알림 \(notificationSummary)")
                     .accessibilityHint("알림 설정을 엽니다")
                 }
                 .appGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
-                Text("위젯을 길게 눌러 제주시 / 서귀포시를 고르세요. 이미 붙인 위젯은 그대로입니다.")
+                Text("새 위젯은 앱에서 선택한 도시를 보여 줍니다. 위젯을 길게 눌러 ‘위젯 편집’에서 다른 도시로 고정할 수 있어요.")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.inkDim)
                     .lineSpacing(3)
@@ -58,6 +63,14 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .appGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .padding(.top, 12)
+
+                NavigationLink {
+                    PrivacyPolicyView()
+                } label: {
+                    settingsRow(title: "개인정보 처리방침", value: "")
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 8)
 
                 versionBlock
                     .padding(.top, 12)
@@ -98,7 +111,16 @@ struct SettingsView: View {
             if let catalog = model.catalog {
                 Text("\(catalog.catalogVersion) · \(SeoulClockText.dayStamp(catalog.verifiedAt))")
             }
-            Text("창 15:00–04:00 · 개소마다 다를 수 있음")
+            Text("기본 배출 시간 15:00–04:00 · 시설별 안내 우선")
+            if let city = model.settings.city,
+               let url = URL(string: city == .jejuSi
+                             ? "https://www.jejusi.go.kr/field/eco/weekwaste.do"
+                             : "https://www.seogwipo.go.kr/recycle/index.htm") {
+                Link("\(city.koreanName) 공식 배출 안내", destination: url)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.sea)
+                    .frame(minHeight: 44)
+            }
         }
         .font(.system(size: 11))
         .foregroundStyle(Palette.inkFaint)
@@ -121,6 +143,23 @@ struct SettingsView: View {
             }
             .padding(20)
         }
+    }
+}
+
+private struct PrivacyPolicyView: View {
+    var body: some View {
+        ScrollView {
+            if let url = Bundle.main.url(forResource: "privacy-policy", withExtension: "txt"),
+               let policy = try? String(contentsOf: url, encoding: .utf8) {
+                Text(verbatim: policy)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+            }
+        }
+        .background(AppBackground())
+        .navigationTitle("개인정보 처리방침")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
     }
 }
 

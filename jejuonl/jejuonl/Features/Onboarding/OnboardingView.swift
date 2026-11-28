@@ -112,9 +112,9 @@ struct OnboardingView: View {
             stepChrome(index: 3, title: "홈에 붙이기", lead: "작은 · 넓은 · 큰 칸")
             VStack(spacing: 10) {
                 widgetHowTo(number: 1, title: "빈 화면을 길게", detail: "앱이 흔들릴 때까지")
-                widgetHowTo(number: 2, title: "왼쪽 위 +", detail: "위젯 갤러리")
+                widgetHowTo(number: 2, title: "편집 → 위젯 추가", detail: "홈 화면 왼쪽 위에서 편집")
                 widgetHowTo(number: 3, title: AppIdentity.displayName, detail: "검색 후 칸 고르기")
-                widgetHowTo(number: 4, title: "위젯을 길게", detail: "제주시 / 서귀포시")
+                widgetHowTo(number: 4, title: "위젯을 길게", detail: "앱의 도시를 따르거나 다른 도시로 고정")
             }
             .padding(.top, 2)
             Text("앱이 홈 화면에 위젯을 대신 붙일 수는 없어요. 홈 화면에서 직접 추가해 주세요.")

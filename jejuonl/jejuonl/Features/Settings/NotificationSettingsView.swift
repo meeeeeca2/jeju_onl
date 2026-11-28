@@ -40,6 +40,13 @@ struct NotificationSettingsView: View {
                     .padding(.top, 16)
 
                 itemsCard
+
+                if prefs.isEnabled {
+                    Text("알림은 7일치씩 예약해요. 계속 받으려면 일주일에 한 번 앱을 열어 주세요.")
+                        .font(.footnote)
+                        .foregroundStyle(Palette.inkDim)
+                        .padding(.top, 12)
+                }
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)

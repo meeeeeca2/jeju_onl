@@ -8,15 +8,16 @@ struct TodayProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: TodayWidgetConfigIntent, in context: Context) async -> TodayEntry {
         let now = Date()
-        let city = configuration.city.cityID
-        return TodayEntry(date: now, load: TodayLoader.load(city: city, at: now), configuredCity: city)
+        let city = configuration.city.resolvedCity(appCity: AppGroupSettingsStore().load().city)
+        if context.isPreview, city == nil { return TodayLoader.placeholder() }
+        return TodayEntry(date: now, load: TodayLoader.load(city: city, at: now))
     }
 
     func timeline(for configuration: TodayWidgetConfigIntent, in context: Context) async -> Timeline<TodayEntry> {
         let now = Date()
-        let city = configuration.city.cityID
+        let city = configuration.city.resolvedCity(appCity: AppGroupSettingsStore().load().city)
         guard let calendar = try? SeoulCalendar.make() else {
-            let entry = TodayEntry(date: now, load: .parseFailed, configuredCity: city)
+            let entry = TodayEntry(date: now, load: .parseFailed)
             return Timeline(entries: [entry], policy: .atEnd)
         }
 
@@ -24,8 +25,7 @@ struct TodayProvider: AppIntentTimelineProvider {
         let entries = dates.map { date in
             TodayEntry(
                 date: date,
-                load: TodayLoader.load(city: city, at: date),
-                configuredCity: city
+                load: TodayLoader.load(city: city, at: date)
             )
         }
         return Timeline(entries: entries, policy: .atEnd)
@@ -40,7 +40,7 @@ struct TodayWidgetView: View {
         Group {
             switch entry.load {
             case .cityMissing:
-                WidgetMessageView(text: "도시를 선택해 주세요")
+                WidgetMessageView(text: "앱에서 도시를 선택해 주세요")
             case .parseFailed:
                 WidgetMessageView(text: "앱을 다시 설치해 주세요")
             case .schemaTooNew:
@@ -48,13 +48,13 @@ struct TodayWidgetView: View {
             case .ready(let snapshot, _):
                 switch family {
                 case .systemSmall:
-                    SmallTodayView(snapshot: snapshot)
+                    SmallTodayView(snapshot: snapshot, frontItem: entry.frontItem)
                 case .systemMedium:
                     MediumTodayView(snapshot: snapshot)
                 case .systemLarge:
                     LargeTodayView(snapshot: snapshot)
                 default:
-                    SmallTodayView(snapshot: snapshot)
+                    SmallTodayView(snapshot: snapshot, frontItem: entry.frontItem)
                 }
             }
         }
