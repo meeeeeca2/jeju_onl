@@ -49,11 +49,21 @@ struct TodayView: View {
             .padding(.bottom, 16)
 
         SectionLabel(text: "오늘만")
-        restrictedRow(snapshot.restrictedItems)
-            .padding(.bottom, 18)
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(snapshot.restrictedItems, id: \.self) { item in
+                    ItemTile(item: item, kind: .large, onSelect: { showItem(item) })
+                }
+            }
+            .padding(.horizontal, 18)
+        }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        .padding(.horizontal, -18)
+        .padding(.bottom, 18)
 
         SectionLabel(text: "매일")
-        dailyRow(snapshot.alwaysOnItems)
+        WasteItemGrid(items: snapshot.alwaysOnItems, prominent: false, onSelect: showItem)
             .padding(.bottom, 10)
 
         notes(for: city)
@@ -66,7 +76,7 @@ struct TodayView: View {
                 switch snapshot.window {
                 case .open:
                     liveBadge
-                    Text("\(SeoulClockText.windowRange(open: snapshot.windowOpen, close: snapshot.windowClose)) · 내일 04시 마감")
+                    Text("새벽 \(SeoulClockText.hm(snapshot.windowClose)) 마감")
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.inkDim)
                         .lineLimit(2)
@@ -79,7 +89,7 @@ struct TodayView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(Palette.inkDim)
                     }
-                    Text("15:00 열림 · 지금은 음식물만")
+                    Text("15:00 시작 · 음식물 종량기는 24시간")
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.inkDim)
                 }
@@ -102,8 +112,8 @@ struct TodayView: View {
                 .fill(Palette.hallabong)
                 .frame(width: 8, height: 8)
                 .shadow(color: Palette.hallabongGlow, radius: 5)
-            Text("지금")
-                .font(.system(size: 12, weight: .bold))
+            Text("지금 배출 가능")
+                .font(.headline)
                 .foregroundStyle(Palette.hallabongInk)
         }
         .accessibilityLabel("지금 배출 가능")
@@ -121,40 +131,6 @@ struct TodayView: View {
         .accessibilityLabel("오늘 저녁부터")
     }
 
-    private func restrictedRow(_ items: [WasteItem]) -> some View {
-        edgeToEdgeRow(alignment: .top, spacing: 14) {
-            ForEach(items, id: \.self) { item in
-                ItemTile(item: item, kind: .large, onSelect: { showItem(item) })
-            }
-        }
-    }
-
-    private func dailyRow(_ items: [WasteItem]) -> some View {
-        edgeToEdgeRow(alignment: .bottom, spacing: 10) {
-            ForEach(items, id: \.self) { item in
-                ItemTile(item: item, kind: .daily, onSelect: { showItem(item) })
-            }
-        }
-    }
-
-    /// Scroll viewport reaches the screen edge so tiles are not clipped by the 18pt page gutter.
-    /// Matching inner padding keeps the first tile on the existing grid.
-    private func edgeToEdgeRow<Content: View>(
-        alignment: VerticalAlignment,
-        spacing: CGFloat,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        ScrollView(.horizontal) {
-            HStack(alignment: alignment, spacing: spacing) {
-                content()
-            }
-            .padding(.horizontal, 18)
-        }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize)
-        .padding(.horizontal, -18)
-    }
-
     private func showItem(_ item: WasteItem) {
         selectedItem = ItemDetailSelection(item: item)
     }
@@ -166,6 +142,7 @@ struct TodayView: View {
             case .jejuSi:
                 Text("투명페트병은 전용수거함에")
             case .seogwipo:
+                Text("시설마다 배출 시간이 다를 수 있어요. 현장 안내를 확인하세요.")
                 Text("투명페트는 전용함 또는 도움센터를 확인하세요.")
             }
         }

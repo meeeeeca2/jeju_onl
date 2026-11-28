@@ -51,7 +51,7 @@ struct CityPickerCards: View {
                     }
                 }
             if showsHeading {
-                Text("다른 시에 가면 홈 화면 위젯을 길게 눌러 도시를 바꾸세요.")
+                Text("새 위젯에는 여기서 고른 도시가 표시돼요.")
                     .font(.caption)
                     .foregroundStyle(Palette.sea)
                     .fixedSize(horizontal: false, vertical: true)
