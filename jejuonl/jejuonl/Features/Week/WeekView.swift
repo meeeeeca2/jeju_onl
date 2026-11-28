@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WeekView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var selectedDay: DaySheet?
 
     var body: some View {
@@ -64,31 +65,26 @@ struct WeekView: View {
 
     private func weekRow(_ day: DischargeSnapshot, highlighted: Bool) -> some View {
         HStack(spacing: 8) {
-            Text(day.dischargeWeekday.shortKoreanName)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(highlighted ? Palette.hallabongInk : Palette.inkDim)
-                .frame(width: 28, alignment: .center)
-            ScrollView(.horizontal) {
-                HStack(spacing: 6) {
-                    ForEach(day.restrictedItems, id: \.self) { item in
-                        ItemTile(item: item, kind: .week, showsCaption: false)
-                    }
+            VStack(spacing: 3) {
+                Text(day.dischargeWeekday.shortKoreanName)
+                    .font(.headline)
+                if highlighted {
+                    Text("오늘")
+                        .font(.caption.weight(.bold))
                 }
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            if highlighted {
-                Circle()
-                    .fill(Palette.hallabong)
-                    .frame(width: 7, height: 7)
-                    .shadow(color: Palette.hallabongGlow, radius: 4)
-                    .frame(width: 16)
-            } else {
-                Color.clear.frame(width: 16, height: 7)
-            }
+            .foregroundStyle(highlighted ? Palette.hallabongInk : Palette.inkDim)
+            .frame(minWidth: 28)
+            .fixedSize()
+            weekItems(day.restrictedItems)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Palette.inkDim)
         }
+        .frame(minHeight: 44)
         .padding(.horizontal, 8)
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
         .background {
             if highlighted {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -112,6 +108,26 @@ struct WeekView: View {
         .accessibilityLabel(weekAccessibility(day, highlighted: highlighted))
         .accessibilityHint("자세히 보기")
         .accessibilityAddTraits(highlighted ? .isSelected : [])
+    }
+
+    private func weekItems(_ items: [WasteItem]) -> some View {
+        let columns = typeSize.isAccessibilitySize
+            ? [GridItem(.flexible(), alignment: .leading)]
+            : [GridItem(.adaptive(minimum: 60, maximum: 72), spacing: 6, alignment: .top)]
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(spacing: 8))
+            : AnyLayout(VStackLayout(spacing: 4))
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+            ForEach(items, id: \.self) { item in
+                layout {
+                    ItemTile(item: item, kind: .week, showsCaption: false)
+                    Text(item.koreanName)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     private func weekAccessibility(_ day: DischargeSnapshot, highlighted: Bool) -> String {
