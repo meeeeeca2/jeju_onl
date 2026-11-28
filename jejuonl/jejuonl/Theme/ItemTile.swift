@@ -71,12 +71,53 @@ struct ItemTile: View {
                 .shadow(color: .black.opacity(kind == .daily || kind == .week ? 0.18 : 0.22), radius: kind == .large ? 10 : 6, y: 4)
             if showsCaption {
                 Text(caption)
-                    .font(.system(size: kind.captionSize, weight: .medium))
+                    .font(kind == .large ? .callout.weight(.medium) : .system(size: kind.captionSize, weight: .medium))
                     .foregroundStyle(kind == .daily ? Palette.inkDim : Palette.ink)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .lineLimit(kind == .large ? nil : 1)
+                    .fixedSize(horizontal: kind != .large, vertical: kind == .large)
+                    .frame(maxWidth: kind == .large ? kind.side : nil)
             }
         }
         .frame(minWidth: kind.side)
+    }
+}
+
+struct WasteItemGrid: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let items: [WasteItem]
+    let prominent: Bool
+    let onSelect: (WasteItem) -> Void
+
+    var body: some View {
+        let column = typeSize.isAccessibilitySize
+            ? GridItem(.flexible(), alignment: .leading)
+            : GridItem(.adaptive(minimum: prominent ? 90 : 60), spacing: 8, alignment: .topLeading)
+        LazyVGrid(columns: [column], alignment: .leading, spacing: 12) {
+            ForEach(items, id: \.self) { item in
+                Button {
+                    onSelect(item)
+                } label: {
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(HStackLayout(spacing: 12))
+                        : AnyLayout(VStackLayout(alignment: .leading, spacing: 5))
+                    layout {
+                        Image(item.assetName)
+                            .resizable()
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(maxWidth: typeSize.isAccessibilitySize ? 44 : prominent ? 144 : 76)
+                            .clipShape(RoundedRectangle(cornerRadius: prominent ? 18 : 12))
+                        Text(item.koreanName)
+                            .font(prominent ? .headline : .subheadline)
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.koreanName)
+                .accessibilityHint("배출 방법 보기")
+            }
+        }
     }
 }
