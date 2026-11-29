@@ -45,9 +45,11 @@ final class jejuonlUITests: XCTestCase {
         let todayGuide = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "홈 화면에서 오늘 품목 보기")).firstMatch
         if todayGuide.exists {
             todayGuide.tap()
-            XCTAssertTrue(app.buttons["닫기"].waitForExistence(timeout: 3))
-            app.buttons["닫기"].tap()
+        } else {
+            app.buttons["위젯 사용법"].tap()
         }
+        XCTAssertTrue(app.buttons["닫기"].waitForExistence(timeout: 3))
+        app.buttons["닫기"].tap()
         app.buttons["설정"].tap()
         app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "위젯 추가 방법")).firstMatch.tap()
 

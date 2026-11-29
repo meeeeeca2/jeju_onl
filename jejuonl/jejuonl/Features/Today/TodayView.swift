@@ -10,7 +10,17 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let city = model.settings.city {
-                        CitySegment(selection: city, onChange: model.selectCity)
+                        HStack {
+                            CitySegment(selection: city, onChange: model.selectCity)
+                                .fixedSize()
+                            Spacer()
+                            if model.hasTodayWidget != false {
+                                Button("위젯 사용법") { showsWidgetGuide = true }
+                                    .font(.subheadline)
+                                    .foregroundStyle(Palette.sea)
+                                    .frame(minHeight: 44)
+                            }
+                        }
                     }
                     if model.settings.city == nil {
                         CityPickerCards(onSelect: model.selectCity)
