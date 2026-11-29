@@ -17,6 +17,13 @@ struct jejuonlApp: App {
                 }
             }
             .environment(model)
+            .task(id: scenePhase) {
+                guard scenePhase == .active else { return }
+                await model.refreshTodayWidgetStatus()
+                // SpringBoard may still be saving an edit when the app becomes active.
+                do { try await Task.sleep(for: .seconds(2)) } catch { return }
+                await model.refreshTodayWidgetStatus()
+            }
             .preferredColorScheme(.dark)
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
                 model.rescheduleNotifications()
@@ -33,6 +40,7 @@ struct jejuonlApp: App {
 @Observable
 final class AppModel {
     var settings: AppSettings
+    var hasTodayWidget: Bool?
     var notificationDeniedBanner = false
     var pendingNotificationCount: Int?
 
@@ -84,6 +92,12 @@ final class AppModel {
     func completeOnboarding() {
         settings.hasCompletedOnboarding = true
         persistIfNeeded()
+    }
+
+    func refreshTodayWidgetStatus() async {
+        let configurations = try? await WidgetCenter.shared.currentConfigurations()
+        guard !Task.isCancelled else { return }
+        hasTodayWidget = configurations?.contains { $0.kind == TodayWidgetIdentity.kind }
     }
 
     func handleSceneActive() {

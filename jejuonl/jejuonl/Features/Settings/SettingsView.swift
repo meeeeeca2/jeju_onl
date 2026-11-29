@@ -4,6 +4,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var showsCityPicker = false
     @State private var showsNotifications = false
+    @State private var showsWidgetGuide = false
 
     var body: some View {
         NavigationStack {
@@ -51,6 +52,15 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("알림 \(notificationSummary)")
                     .accessibilityHint("알림 설정을 엽니다")
+
+                    Divider()
+
+                    Button {
+                        showsWidgetGuide = true
+                    } label: {
+                        settingsRow(title: "위젯 추가 방법", value: "")
+                    }
+                    .buttonStyle(.plain)
                 }
                 .appGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
@@ -81,6 +91,9 @@ struct SettingsView: View {
         }
         .scrollIndicators(.hidden)
         .background(AppBackground())
+        .sheet(isPresented: $showsWidgetGuide) {
+            WidgetGuideSheet()
+        }
         .sheet(isPresented: $showsCityPicker) {
             cityPickerSheet
                 .presentationDetents([.medium])

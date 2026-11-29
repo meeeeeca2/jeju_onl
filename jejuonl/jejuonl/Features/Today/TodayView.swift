@@ -3,6 +3,7 @@ import SwiftUI
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @State private var selectedItem: ItemDetailSelection?
+    @State private var showsWidgetGuide = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 15)) { context in
@@ -26,6 +27,9 @@ struct TodayView: View {
             }
             .scrollIndicators(.hidden)
             .background(AppBackground())
+        }
+        .sheet(isPresented: $showsWidgetGuide) {
+            WidgetGuideSheet()
         }
         .sheet(item: $selectedItem) { selection in
             if let city = model.settings.city {
@@ -61,6 +65,29 @@ struct TodayView: View {
         .scrollBounceBehavior(.basedOnSize)
         .padding(.horizontal, -18)
         .padding(.bottom, 18)
+
+        if model.hasTodayWidget == false {
+            Button {
+                showsWidgetGuide = true
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "plus.rectangle.on.rectangle")
+                        .foregroundStyle(Palette.sea)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("홈 화면에서 오늘 품목 보기").font(.headline)
+                        Text("위젯 추가 방법").font(.subheadline).foregroundStyle(Palette.sea)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .appGlass(in: RoundedRectangle(cornerRadius: 18))
+                .fillsHitTarget()
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 18)
+        }
 
         SectionLabel(text: "매일")
         WasteItemGrid(items: snapshot.alwaysOnItems, prominent: false, onSelect: showItem)
