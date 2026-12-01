@@ -68,14 +68,15 @@ enum WidgetClockText {
 }
 
 struct WidgetItemImage: View {
+    @Environment(\.displayScale) private var displayScale
     let item: WasteItem
     var side: CGFloat
     var corner: CGFloat
 
     var body: some View {
         Group {
-            if let photo = Self.downsampledImage(named: item.assetName, side: side) {
-                Image(uiImage: photo)
+            if let source = UIImage(named: item.assetName) {
+                Image(uiImage: Self.thumbnail(source, side: side, displayScale: displayScale))
                     .resizable()
                     .widgetAccentedRenderingMode(.fullColor)
                     .scaledToFill()
@@ -93,13 +94,15 @@ struct WidgetItemImage: View {
         .accessibilityHidden(true)
     }
 
-    private static func downsampledImage(named name: String, side: CGFloat) -> UIImage? {
-        guard let source = UIImage(named: name) else { return nil }
-        let pixelSide = min(256, max(1, (side * 3).rounded(.up)))
-        let target = CGSize(width: pixelSide, height: pixelSide)
-        if let thumb = source.preparingThumbnail(of: target) {
+    static func thumbnail(_ source: UIImage, side: CGFloat, displayScale: CGFloat) -> UIImage {
+        let pixelSide = min(256, max(1, (side * displayScale).rounded(.up)))
+        // UIKit takes points here and keeps the source image's scale.
+        let pointSide = pixelSide / source.scale
+        if let thumb = source.preparingThumbnail(of: CGSize(width: pointSide, height: pointSide)),
+           let bitmap = thumb.cgImage, max(bitmap.width, bitmap.height) <= Int(pixelSide) {
             return thumb
         }
+        let target = CGSize(width: pixelSide, height: pixelSide)
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         format.opaque = false

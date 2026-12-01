@@ -129,6 +129,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		EB10600D0000000000000001 /* WidgetTheme.swift in jejuonlTests */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Views/WidgetTheme.swift,
+			);
+			target = EDF4B831302E961C005A0C9D /* jejuonlTests */;
+		};
 		EDF4B86A302E9789005A0C9D /* Exceptions for "jejuonlWidget" folder in "jejuonlWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -157,6 +164,7 @@
 		EDF4B859302E9788005A0C9D /* jejuonlWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				EB10600D0000000000000001 /* WidgetTheme.swift in jejuonlTests */,
 				EDF4B86A302E9789005A0C9D /* Exceptions for "jejuonlWidget" folder in "jejuonlWidgetExtension" target */,
 			);
 			path = jejuonlWidget;
