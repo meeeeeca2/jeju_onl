@@ -51,9 +51,12 @@ final class jejuonlUITests: XCTestCase {
         XCTAssertTrue(app.buttons["닫기"].waitForExistence(timeout: 3))
         app.buttons["닫기"].tap()
         app.buttons["설정"].tap()
-        app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "위젯 추가 방법")).firstMatch.tap()
 
         let caption = app.descendants(matching: .any)["widgetGuideCaption"].firstMatch
+        let toggle = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "위젯 추가 방법")).firstMatch
+        if !caption.exists { toggle.tap() }
+        XCTAssertTrue(caption.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["닫기"].exists)
         if app.buttons["자동 재생 일시 정지"].exists {
             let secondStep = NSPredicate(format: "label CONTAINS %@", "‘편집’에서")
             let advanced = XCTNSPredicateExpectation(predicate: secondStep, object: caption)
@@ -68,8 +71,21 @@ final class jejuonlUITests: XCTestCase {
         app.buttons["처음부터"].tap()
         XCTAssertTrue(caption.label.contains("길게 누르세요"))
         XCTAssertFalse(app.buttons["이전"].isEnabled)
-        app.buttons["닫기"].tap()
+        toggle.tap()
+        XCTAssertTrue(caption.waitForNonExistence(timeout: 3))
+
+        app.terminate()
+        app.launch()
+        app.buttons["설정"].tap()
+        XCTAssertTrue(toggle.exists)
         XCTAssertFalse(caption.exists)
+        toggle.tap()
+        XCTAssertTrue(caption.waitForExistence(timeout: 3))
+
+        app.terminate()
+        app.launch()
+        app.buttons["설정"].tap()
+        XCTAssertTrue(caption.waitForExistence(timeout: 3))
     }
 
     @MainActor

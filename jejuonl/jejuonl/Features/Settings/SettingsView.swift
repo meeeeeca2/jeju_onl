@@ -4,7 +4,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var showsCityPicker = false
     @State private var showsNotifications = false
-    @State private var showsWidgetGuide = false
+    @AppStorage("settings.widgetGuideExpanded") private var widgetGuideExpanded = true
 
     var body: some View {
         NavigationStack {
@@ -52,27 +52,8 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("알림 \(notificationSummary)")
                     .accessibilityHint("알림 설정을 엽니다")
-
-                    Divider()
-
-                    Button {
-                        showsWidgetGuide = true
-                    } label: {
-                        settingsRow(title: "위젯 추가 방법", value: "")
-                    }
-                    .buttonStyle(.plain)
                 }
                 .appGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-
-                Text("새 위젯은 앱에서 선택한 도시를 보여 줍니다. 위젯을 길게 눌러 ‘위젯 편집’에서 다른 도시로 고정할 수 있어요.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Palette.inkDim)
-                    .lineSpacing(3)
-                    .padding(.horizontal, 13)
-                    .padding(.vertical, 11)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .padding(.top, 12)
 
                 NavigationLink {
                     PrivacyPolicyView()
@@ -84,6 +65,9 @@ struct SettingsView: View {
 
                 versionBlock
                     .padding(.top, 12)
+
+                widgetGuideSection
+                    .padding(.top, 16)
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
@@ -91,15 +75,35 @@ struct SettingsView: View {
         }
         .scrollIndicators(.hidden)
         .background(AppBackground())
-        .sheet(isPresented: $showsWidgetGuide) {
-            WidgetGuideSheet()
-        }
         .sheet(isPresented: $showsCityPicker) {
             cityPickerSheet
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
                 .preferredColorScheme(.dark)
         }
+    }
+
+    private var widgetGuideSection: some View {
+        DisclosureGroup(isExpanded: $widgetGuideExpanded) {
+            if widgetGuideExpanded {
+                VStack(alignment: .leading, spacing: 12) {
+                    WidgetSetupGuide()
+                    Text("새 위젯은 앱에서 선택한 도시를 보여 줍니다. 위젯을 길게 눌러 ‘위젯 편집’에서 다른 도시로 고정할 수 있어요.")
+                        .font(.footnote)
+                        .foregroundStyle(Palette.inkDim)
+                }
+                .padding(.bottom, 14)
+            }
+        } label: {
+            Label("위젯 추가 방법", systemImage: "plus.rectangle.on.rectangle")
+                .font(.headline)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .tint(Palette.sea)
+        .padding(.horizontal, 14)
+        .appGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func settingsRow(title: String, value: String) -> some View {
