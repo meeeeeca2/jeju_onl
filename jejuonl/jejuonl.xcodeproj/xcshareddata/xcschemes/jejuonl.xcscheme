@@ -41,6 +41,18 @@
                ReferencedContainer = "container:jejuonl.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference skipped = "NO" parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "EDF4B83B302E961C005A0C9D"
+               BuildableName = "jejuonlUITests.xctest"
+               BlueprintName = "jejuonlUITests"
+               ReferencedContainer = "container:jejuonl.xcodeproj">
+            </BuildableReference>
+            <SelectedTests>
+               <Test Identifier = "jejuonlUITests/testWidgetGuidePlaybackAndManualSteps()"/>
+            </SelectedTests>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

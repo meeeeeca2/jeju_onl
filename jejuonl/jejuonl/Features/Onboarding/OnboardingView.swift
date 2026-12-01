@@ -71,7 +71,7 @@ struct OnboardingView: View {
                         isRequestingNotifications = true
                         await model.setNotificationsEnabled(true)
                         isRequestingNotifications = false
-                        step = 3
+                        advanceAfterNotifications()
                     }
                 } label: {
                     Text("알림 받기")
@@ -90,7 +90,7 @@ struct OnboardingView: View {
 
                 Button {
                     model.declineOnboardingNotifications()
-                    step = 3
+                    advanceAfterNotifications()
                 } label: {
                     Text("나중에")
                         .font(.headline)
@@ -107,22 +107,23 @@ struct OnboardingView: View {
         }
     }
 
+    private func advanceAfterNotifications() {
+        if model.hasTodayWidget == true {
+            model.completeOnboarding()
+        } else {
+            step = 3
+        }
+    }
+
     private var widgetStep: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            stepChrome(index: 3, title: "홈에 붙이기", lead: "작은 · 넓은 · 큰 칸")
-            VStack(spacing: 10) {
-                widgetHowTo(number: 1, title: "빈 화면을 길게", detail: "앱이 흔들릴 때까지")
-                widgetHowTo(number: 2, title: "편집 → 위젯 추가", detail: "홈 화면 왼쪽 위에서 편집")
-                widgetHowTo(number: 3, title: AppIdentity.displayName, detail: "검색 후 칸 고르기")
-                widgetHowTo(number: 4, title: "위젯을 길게", detail: "앱의 도시를 따르거나 다른 도시로 고정")
+        VStack(alignment: .leading, spacing: 12) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    stepChrome(index: 3, title: "홈 화면에 위젯 추가", lead: "오늘 버릴 품목을 홈 화면에서 바로 보세요.")
+                    WidgetSetupGuide()
+                }
             }
-            .padding(.top, 2)
-            Text("앱이 홈 화면에 위젯을 대신 붙일 수는 없어요. 홈 화면에서 직접 추가해 주세요.")
-                .font(.caption)
-                .foregroundStyle(Palette.sea)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-            Spacer(minLength: 16)
+            .scrollIndicators(.hidden)
             Button {
                 model.completeOnboarding()
             } label: {
@@ -142,11 +143,12 @@ struct OnboardingView: View {
     }
 
     private func stepChrome(index: Int, title: String, lead: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("\(index) / 3")
+        let total = model.hasTodayWidget == true && step < 3 ? 2 : 3
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("\(index) / \(total)")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(Palette.hallabongInk)
-                .accessibilityLabel("\(index) 단계, 모두 3단계")
+                .accessibilityLabel("\(index) 단계, 모두 \(total)단계")
             Text(title)
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(Palette.ink)
@@ -159,35 +161,6 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 18)
         }
-    }
-
-    private func widgetHowTo(number: Int, title: String, detail: String) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            Text("\(number)")
-                .font(.subheadline.weight(.heavy))
-                .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
-                .background(Palette.hallabong, in: Circle())
-                .shadow(color: Palette.hallabongGlow, radius: 8)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(Palette.inkDim)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 11)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(number). \(title). \(detail)")
     }
 }
 

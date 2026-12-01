@@ -20,8 +20,8 @@
 
 ## 배포 현황
 
-- **1.1 (빌드 5)** · 2026년 11월 28일 App Store 심사에 제출했습니다. 제출 당시 상태는 **심사 대기 중**이며, 승인 후 대한민국 App Store에 무료로 자동 출시하도록 설정했습니다.
-- **TestFlight** · 개인 내부 테스트 그룹에 같은 빌드를 배포했고, iPhone에서 작은 위젯의 카드 선택과 ‘오늘만’의 좌우 스와이프를 확인했습니다.
+- **App Store 1.1 (빌드 5)** · 대한민국 App Store에서 무료로 받을 수 있습니다.
+- **TestFlight 1.2 (빌드 7)** · 위젯 이미지 크기 오류를 수정하고, 설정 화면 하단에 접거나 펼칠 수 있는 위젯 추가 안내를 넣은 내부 테스트용 버전입니다.
 - **지원 기기** · iOS 26.5 이상 iPhone, iPadOS 26.5 이상 iPad. [출시 기록](docs/APP_STORE.md)
 
 <p align="center">
@@ -53,7 +53,7 @@
 
 ## 설치
 
-기존 내부 테스터는 iPhone의 **TestFlight → 오늘 뭐 버려? → 업데이트**에서 빌드 5를 설치할 수 있습니다. 개발용으로 설치하려면 Mac에서 `jejuonl/jejuonl.xcodeproj`를 열고, 앱과 위젯 타깃에 같은 개발 팀을 지정한 뒤 **`jejuonl` 스킴**으로 실행하세요. [Xcode 설치 안내](docs/INSTALL.md)
+기존 내부 테스터는 iPhone의 **TestFlight → 오늘 뭐 버려? → 업데이트**에서 제공되는 최신 테스트 빌드를 설치할 수 있습니다. 개발용으로 설치하려면 Mac에서 `jejuonl/jejuonl.xcodeproj`를 열고, 앱과 위젯 타깃에 같은 개발 팀을 지정한 뒤 **`jejuonl` 스킴**으로 실행하세요. [Xcode 설치 안내](docs/INSTALL.md)
 
 ## 일정 데이터
 

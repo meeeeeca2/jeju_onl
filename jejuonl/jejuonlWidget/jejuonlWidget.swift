@@ -63,7 +63,7 @@ struct TodayWidgetView: View {
 }
 
 struct jejuonlWidget: Widget {
-    let kind: String = "kr.jejuonl.widget.today"
+    let kind = TodayWidgetIdentity.kind
 
     var body: some WidgetConfiguration {
         AppIntentConfiguration(

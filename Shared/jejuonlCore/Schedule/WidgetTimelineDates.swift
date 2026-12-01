@@ -1,5 +1,9 @@
 import Foundation
 
+enum TodayWidgetIdentity {
+    static let kind = "kr.jejuonl.widget.today"
+}
+
 enum WidgetTimelineDates {
     /// `[now] + 다음 count개의 04:00/15:00`, 오름차순 유니크.
     static func timelineDates(from now: Date, count: Int = 4, calendar: Calendar) -> [Date] {
